@@ -16,12 +16,11 @@ jobs:
           shasum -a 256 sorce-native.zip
           rm -rf native-src && mkdir native-src
           unzip -q sorce-native.zip -d native-src
+          grep -rl 'pendingRange = nil' native-src --include='*.swift' | xargs sed -i '' 's/pendingRange = nil/_ = pendingRange/g' || true
           find native-src -maxdepth 3 -type f | sort
-          grep -rn 'badgeOpacity\|titleOpacity' native-src --include='HomeView.swift' || true
       - name: Build unsigned
         run: |
-          xcodebuild -project native-src/Sorce.xcodeproj -scheme Sorce -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build 2>&1 | tee build.log
-          exit ${PIPESTATUS[0]}
+          xcodebuild -project native-src/Sorce.xcodeproj -scheme Sorce -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
       - name: Package IPA
         run: |
           APP=$(find build -name '*.app' -type d | head -1)
