@@ -17,6 +17,8 @@ jobs:
           rm -rf native-src && mkdir native-src
           unzip -q sorce-native.zip -d native-src
           grep -rl 'pendingRange = nil' native-src --include='*.swift' | xargs sed -i '' 's/pendingRange = nil/_ = pendingRange/g' || true
+          grep -rl 'rule(site)' native-src --include='*.swift' | xargs sed -i '' 's/rule(site)/rule(site: site)/g' || true
+          grep -rl 'anchorsMatchLines' native-src --include='*.swift' | xargs sed -i '' 's/, .anchorsMatchLines//g; s/.anchorsMatchLines, //g' || true
           find native-src -maxdepth 3 -type f | sort
       - name: Build unsigned
         run: |
