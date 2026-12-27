@@ -21,6 +21,8 @@ jobs:
           grep -rl 'anchorsMatchLines' native-src --include='*.swift' | xargs sed -i '' 's/, .anchorsMatchLines//g; s/.anchorsMatchLines, //g' || true
           grep -rl 'preview.autoresizingMask' native-src --include='*.swift' | xargs sed -i '' 's/preview.autoresizingMask.*/_ = preview/' || true
           grep -rl 'subtitle:' native-src --include='SettingsView.swift' | xargs sed -i '' -E 's/subtitle: ".*") \{/) {/' || true
+          grep -rl 'contentsScale' native-src --include='MPVPlayerView.swift' | xargs sed -i '' 's/contentsScale/layer.contentsScale/g' || true
+          grep -rl 'MainActor.run' native-src --include='*.swift' | xargs sed -i '' 's/() async/()/g' || true
           find native-src -maxdepth 3 -type f | sort
       - name: Build unsigned
         run: |
