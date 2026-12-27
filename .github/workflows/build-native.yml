@@ -7,7 +7,7 @@ on:
       - '.github/workflows/build-native.yml'
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -16,20 +16,11 @@ jobs:
           shasum -a 256 sorce-native.zip
           rm -rf native-src && mkdir native-src
           unzip -q sorce-native.zip -d native-src
-          grep -rl 'pendingRange = nil' native-src --include='*.swift' | xargs sed -i '' 's/pendingRange = nil/_ = pendingRange/g' || true
-          grep -rl 'rule(site)' native-src --include='*.swift' | xargs sed -i '' 's/rule(site)/rule(site: site)/g' || true
-          grep -rl 'anchorsMatchLines' native-src --include='*.swift' | xargs sed -i '' 's/, .anchorsMatchLines//g; s/.anchorsMatchLines, //g' || true
-          grep -rl 'preview.autoresizingMask' native-src --include='*.swift' | xargs sed -i '' 's/preview.autoresizingMask.*/_ = preview/' || true
-          grep -rl 'subtitle:' native-src --include='SettingsView.swift' | xargs sed -i '' -E 's/subtitle: ".*") \{/) {/' || true
-          grep -rl 'contentsScale' native-src --include='MPVPlayerView.swift' | xargs sed -i '' 's/contentsScale/layer.contentsScale/g' || true
-          grep -rl 'MainActor.run' native-src --include='*.swift' | xargs sed -i '' '/MainActor.run/s/() async/()/g' || true
-          grep -rl 'evaluateJavaScript' native-src --include='ExtraWebViews.swift' | xargs sed -i '' '245s/.*/nil/;597s/.*/_ = holder.webView/;636s/.*/_ = holder.webView/' || true
-          grep -rl 'withRetry' native-src --include='ArchiveUpload.swift' | xargs sed -i '' 's/() throws/() async throws/g; s/try work()/try await work()/g' || true
-          F=$(find native-src -name SmbFtpService.swift | head -1); echo SMB=$F; sed -n '535,560p;1250,1265p;1713,1726p' "$F" || true
           find native-src -maxdepth 3 -type f | sort
       - name: Build unsigned
         run: |
-          xcodebuild -project native-src/Sorce.xcodeproj -scheme Sorce -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+          xcodebuild -project native-src/Sorce.xcodeproj -scheme Sorce -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build 2>&1 | tee build.log
+          exit ${PIPESTATUS[0]}
       - name: Package IPA
         run: |
           APP=$(find build -name '*.app' -type d | head -1)
