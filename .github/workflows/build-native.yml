@@ -7,7 +7,7 @@ on:
       - '.github/workflows/build-native.yml'
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +23,8 @@ jobs:
           grep -rl 'subtitle:' native-src --include='SettingsView.swift' | xargs sed -i '' -E 's/subtitle: ".*") \{/) {/' || true
           grep -rl 'contentsScale' native-src --include='MPVPlayerView.swift' | xargs sed -i '' 's/contentsScale/layer.contentsScale/g' || true
           grep -rl 'MainActor.run' native-src --include='*.swift' | xargs sed -i '' 's/() async/()/g' || true
+          grep -rl 'withRetry' native-src --include='ArchiveUpload.swift' | xargs sed -i '' 's/() throws/() async throws/g; s/try work()/try await work()/g' || true
+          grep -rn 'func withRetry' native-src --include='ArchiveUpload.swift' || true
           find native-src -maxdepth 3 -type f | sort
       - name: Build unsigned
         run: |
